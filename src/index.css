@@ -1,0 +1,577 @@
+:root {
+  --bg: #0f1115;
+  --panel: #151824;
+  --border: rgba(255, 255, 255, 0.08);
+  --text: rgba(255, 255, 255, 0.86);
+  --muted: rgba(255, 255, 255, 0.6);
+  --accent: #7c5cff;
+
+  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+  color-scheme: dark;
+  background: var(--bg);
+  color: var(--text);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+}
+
+button {
+  font: inherit;
+}
+
+.toolbarButton {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--text);
+  padding: 6px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.toolbarButton:hover {
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.toolbarButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.appShell {
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  grid-template-rows: 48px 1fr;
+  grid-template-areas:
+    'topbar topbar'
+    'canvas shapes';
+}
+
+.topbar {
+  grid-area: topbar;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), transparent);
+}
+
+.toolbarLeft {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.zoomButtons {
+  display: flex;
+  gap: 8px;
+}
+
+.iconButton {
+  width: 32px;
+  height: 28px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--text);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  line-height: 1;
+}
+
+.iconButton:hover {
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.brand {
+  font-weight: 650;
+  letter-spacing: 0.2px;
+}
+
+.toolbarActions {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.panel {
+  background: var(--panel);
+  border-right: 1px solid var(--border);
+}
+
+.canvasHost {
+  grid-area: canvas;
+  position: relative;
+  background: #e9f5fb;
+}
+
+.gizmoHandle {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(0, 0, 0, 0.22);
+  box-shadow: 0 0 0 2px rgba(0, 153, 255, 0.15);
+  cursor: nwse-resize;
+}
+
+.gizmoRotate {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.35);
+  border: 2px solid rgba(0, 0, 0, 0.25);
+  box-shadow: 0 0 0 2px rgba(0, 153, 255, 0.12);
+  cursor: grab;
+}
+
+.gizmoHeight {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: rgba(0, 0, 0, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  cursor: ns-resize;
+}
+
+.dimLabel {
+  padding: 3px 6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  font-size: 12px;
+  color: rgba(0, 0, 0, 0.82);
+  font-variant-numeric: tabular-nums;
+}
+
+.shapesPanel {
+  grid-area: shapes;
+  border-right: none;
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.panelScroll {
+  padding: 10px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  flex: 1;
+}
+
+.shapesSectionTitle {
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 6px 2px 0;
+}
+
+.shapesGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.panelFooter {
+  padding: 10px 12px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.shapeTile {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  cursor: grab;
+  user-select: none;
+}
+
+.shapeTile:active {
+  cursor: grabbing;
+}
+
+.shapePreview {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 10px;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.10), transparent 45%),
+    rgba(0, 0, 0, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  display: grid;
+  place-items: center;
+}
+
+.shapeLabel {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.shapeIcon {
+  width: 30px;
+  height: 20px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.shapeIcon--circle {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+}
+
+.shapeIcon--triangle {
+  width: 0;
+  height: 0;
+  border-left: 12px solid transparent;
+  border-right: 12px solid transparent;
+  border-bottom: 22px solid rgba(255, 255, 255, 0.22);
+  background: transparent;
+  border-radius: 0;
+}
+
+.shapeIcon--star {
+  clip-path: polygon(50% 0%,
+      61% 35%,
+      98% 35%,
+      68% 57%,
+      79% 91%,
+      50% 70%,
+      21% 91%,
+      32% 57%,
+      2% 35%,
+      39% 35%);
+}
+
+.shapeIcon--line {
+  width: 30px;
+  height: 4px;
+  border-radius: 999px;
+}
+
+.shapeIcon--cylinder {
+  width: 26px;
+  height: 18px;
+  border-radius: 999px / 14px;
+  box-shadow: 0 10px 0 0 rgba(255, 255, 255, 0.14);
+}
+
+.shapeIcon--cube {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  transform: skewX(-12deg);
+}
+
+.shapeIcon--polygon {
+  clip-path: polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%);
+}
+
+.panelHeader {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.panelBody {
+  padding: 12px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.animGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.animField {
+  display: grid;
+  grid-template-columns: 72px 1fr auto;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.animFieldRow {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.animLabel {
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 12px;
+}
+
+.animSelect {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--text);
+  padding: 7px 10px;
+  border-radius: 10px;
+  outline: none;
+}
+
+.animRange {
+  width: 100%;
+}
+
+.animValue {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.82);
+  font-variant-numeric: tabular-nums;
+}
+
+.animCheck {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 12px;
+}
+
+.animNumber {
+  width: 82px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--text);
+  padding: 6px 8px;
+  border-radius: 10px;
+  outline: none;
+}
+
+.animSteps {
+  margin: 10px 0 8px;
+  display: grid;
+  gap: 8px;
+}
+
+.animStepRow {
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 10px;
+  padding: 8px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 10px;
+  align-items: center;
+}
+
+.animStepTitle {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.animStepMeta {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.65);
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.animTiny {
+  justify-self: end;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--text);
+  padding: 4px 8px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 11px;
+}
+
+.animHint {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 12px;
+}
+
+.animBtn {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--text);
+  padding: 8px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.animBtn:hover {
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.animBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.animGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.animDivider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.12);
+  margin: 12px 0;
+}
+
+.animSubTitle {
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.animField {
+  display: grid;
+  grid-template-columns: 72px 1fr auto;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.animFieldRow {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.animLabel {
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 12px;
+}
+
+.animSelect {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--text);
+  padding: 7px 10px;
+  border-radius: 10px;
+  outline: none;
+}
+
+.animRange {
+  width: 100%;
+}
+
+.animValue {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.82);
+  font-variant-numeric: tabular-nums;
+}
+
+.animCheck {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 12px;
+}
+
+.animNumber {
+  width: 82px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--text);
+  padding: 6px 8px;
+  border-radius: 10px;
+  outline: none;
+}
+
+.animSteps {
+  margin: 10px 0 8px;
+  display: grid;
+  gap: 8px;
+}
+
+.animStepRow {
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 10px;
+  padding: 8px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 10px;
+  align-items: center;
+}
+
+.animStepTitle {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.animStepMeta {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.65);
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.animTiny {
+  justify-self: end;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--text);
+  padding: 4px 8px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 11px;
+}
+
+.animHint {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 12px;
+}
+
+.animBtn {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--text);
+  padding: 8px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.animBtn:hover {
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.animBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
